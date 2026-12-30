@@ -1,9 +1,10 @@
 // Starts the app and connects user actions to it. The flow is always:
 // inputs -> assess() -> render the sections.
 import { EXAMPLES } from "./data/examples.js";
-import { FIELD_IDS, NUMBER_IDS, PLANNER_IDS } from "./data/fields.js";
+import { CONTROL_IDS, FIELD_IDS, NUMBER_IDS, PLANNER_IDS } from "./data/fields.js";
 import { assess } from "./core/assessment.js";
 import { byId, setText } from "./ui/dom.js";
+import { openBusiness, openBusinessId, renderBusinesses, setOpenBusiness, startBusinesses } from "./ui/businesses.js";
 import * as form from "./ui/form.js";
 import { loadState, saveState } from "./ui/storage.js";
 import { renderSummary } from "./ui/sections/summary.js";
@@ -18,13 +19,14 @@ const presetButtons = document.querySelectorAll("[data-preset]");
 const viewButtons = document.querySelectorAll("[data-show]");
 
 let example = ""; // key of the example on screen, or "" for the user's own numbers
-let undoState = null; // the inputs before the last preset was loaded
+let undoState = null; // the inputs before the last example or saved business was opened
 let report = "";
 
-const snapshot = () => ({ ...form.readControls(), _ex: example });
+const snapshot = () => ({ ...form.readControls(), _ex: example, _business: openBusinessId() });
 
 function restore(state) {
   example = state._ex ?? "";
+  setOpenBusiness(state._business ?? "");
   form.writeControls(state);
 }
 
@@ -42,26 +44,38 @@ function update() {
   renderPlanner(assessment, form.readPlan());
   renderRatios(assessment);
   renderStatements(assessment);
+  renderBusinesses();
 
-  for (const button of presetButtons) button.setAttribute("aria-pressed", button.dataset.preset === example);
+  const shownExample = openBusiness() ? "" : example;
+  for (const button of presetButtons) button.setAttribute("aria-pressed", button.dataset.preset === shownExample);
   byId("undo").disabled = !undoState;
-  setText(
-    "source",
-    EXAMPLES[example]
-      ? `Example numbers: ${EXAMPLES[example].description}. Replace them with your own.`
-      : "Your own numbers. Saved in this browser only.",
-  );
+  setText("source", describeSource());
 }
 
+function describeSource() {
+  const business = openBusiness();
+  if (business) return `Numbers for ${business.name}.`;
+  if (EXAMPLES[example]) return `Example numbers: ${EXAMPLES[example].description}. Replace them with your own.`;
+  return "Your own numbers. Kept in this browser only.";
+}
+
+const clearedNumbers = Object.fromEntries(NUMBER_IDS.map((id) => [id, ""]));
+
 function loadPreset(key) {
-  const cleared = Object.fromEntries(NUMBER_IDS.map((id) => [id, ""]));
   const preset = EXAMPLES[key];
   restore({
-    ...cleared,
+    ...clearedNumbers,
     cmp: true,
     ...(preset && { ...preset.values, ind: preset.industry }),
     _ex: preset ? key : "",
   });
+}
+
+/** Shows a business that was saved online. */
+function openSavedBusiness(state, id) {
+  undoState = snapshot();
+  restore({ ...clearedNumbers, ...state, _business: id });
+  update();
 }
 
 /** On small screens only one of the two panels shows at a time. */
@@ -99,6 +113,7 @@ function connectEvents() {
   });
 
   document.addEventListener("input", ({ target, inputType }) => {
+    if (!CONTROL_IDS.includes(target.id)) return;
     if (NUMBER_IDS.includes(target.id)) form.keepInteger(target, inputType);
     if (FIELD_IDS.includes(target.id)) example = "";
     update();
@@ -126,4 +141,9 @@ connectEvents();
 const saved = loadState();
 if (saved) restore(saved);
 else loadPreset("coffee");
+startBusinesses({
+  openState: openSavedBusiness,
+  changed: update,
+  readState: form.readControls,
+});
 update();

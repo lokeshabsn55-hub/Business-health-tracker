@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// Each anonymous account can reach only its own saved businesses. Everything else is refused.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/businesses/{businessId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      // Matches what js/cloud/businesses.js writes.
+      function isBusiness(data) {
+        return data.keys().hasOnly(['name', 'state', 'updatedAt'])
+          && data.keys().hasAll(['name', 'state', 'updatedAt'])
+          && data.name is string && data.name.size() > 0 && data.name.size() <= 80
+          && data.state is map && data.state.size() <= 60
+          && data.updatedAt == request.time;
+      }
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner() && isBusiness(request.resource.data);
+    }
+  }
+}

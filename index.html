@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/inputs.css" />
+    <link rel="stylesheet" href="css/businesses.css" />
     <link rel="stylesheet" href="css/summary.css" />
     <link rel="stylesheet" href="css/actions.css" />
     <link rel="stylesheet" href="css/charts.css" />
@@ -49,6 +50,17 @@
       <section id="inputs" class="inputs" aria-labelledby="inputs-title">
         <h2 id="inputs-title">Your numbers</h2>
         <p id="source" class="lead"></p>
+        <div id="businesses" class="businesses" hidden>
+          <label id="business-open" hidden>Open a saved business <select id="business-list"></select></label>
+          <form id="business-form">
+            <label>Business name <input id="business-name" maxlength="80" autocomplete="off" placeholder="Such as Corner Bakery 2026" /></label>
+            <button type="submit">Save</button>
+            <button type="button" id="business-copy" hidden>Save as new</button>
+            <button type="button" id="business-delete" hidden>Delete</button>
+          </form>
+          <p id="business-status" role="status"></p>
+          <p>Saved online and private to this browser. Clearing your browser data removes your access to them.</p>
+        </div>
         <div class="presets" role="group" aria-label="Load an example">
           <button type="button" data-preset="coffee">Coffee roaster</button>
           <button type="button" data-preset="tobacco">Tobacco company</button>

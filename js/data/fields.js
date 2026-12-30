@@ -50,3 +50,6 @@ export const PLANNER_IDS = ["w_dso", "w_dio", "w_dpo", "w_price", "w_opex", "w_g
 
 /** Every box that takes a number. They all accept whole numbers only. */
 export const NUMBER_IDS = [...FIELD_IDS, ...PLANNER_IDS];
+
+/** Every control that is saved: the numbers, the industry, the currency and the comparison box. */
+export const CONTROL_IDS = ["ind", "cur", "cmp", ...NUMBER_IDS];

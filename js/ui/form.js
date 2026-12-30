@@ -1,5 +1,5 @@
 // Builds the input form, and reads and writes everything the user can change.
-import { INCOME_FIELDS, BALANCE_GROUPS, FIELD_IDS, NUMBER_IDS } from "../data/fields.js";
+import { INCOME_FIELDS, BALANCE_GROUPS, CONTROL_IDS, FIELD_IDS, NUMBER_IDS } from "../data/fields.js";
 import { INDUSTRIES } from "../data/industries.js";
 import { CURRENCIES, DEFAULT_CURRENCY } from "../data/currencies.js";
 import { byId, setHtml, setText } from "./dom.js";
@@ -94,11 +94,11 @@ export function tidyAmount(element) {
 
 export const tidyAllAmounts = () => FIELD_IDS.forEach((id) => tidyAmount(byId(id)));
 
-const controls = () => document.querySelectorAll("input[id], select[id]");
+const controls = () => CONTROL_IDS.map(byId);
 
-/** Every control's value by id: the shape that is saved in the browser. */
+/** Every control's value by id: the shape that is saved, both in the browser and online. */
 export const readControls = () =>
-  Object.fromEntries([...controls()].map((el) => [el.id, el.type === "checkbox" ? el.checked : el.value]));
+  Object.fromEntries(controls().map((el) => [el.id, el.type === "checkbox" ? el.checked : el.value]));
 
 export function writeControls(state) {
   for (const el of controls()) {
