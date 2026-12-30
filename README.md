@@ -16,6 +16,11 @@ npm test
 
 Open it through the server: browsers block JavaScript modules when `index.html` is opened as a file.
 
+## Put it online
+
+The site is plain files, so any static host works. On Vercel, `vercel.json` makes it publish the files as they
+are. Without it, Vercel runs `server.js`, which is only for local use, and every page says "Not found".
+
 ## How it fits together
 
 Every change follows one path: **inputs → `assess()` → render the sections**.
