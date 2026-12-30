@@ -1,11 +1,11 @@
 // Builds the input form, and reads and writes everything the user can change.
-import { INCOME_FIELDS, BALANCE_GROUPS, FIELD_IDS } from "../data/fields.js";
+import { INCOME_FIELDS, BALANCE_GROUPS, FIELD_IDS, NUMBER_IDS } from "../data/fields.js";
 import { INDUSTRIES } from "../data/industries.js";
 import { CURRENCIES, DEFAULT_CURRENCY } from "../data/currencies.js";
 import { byId, setHtml, setText } from "./dom.js";
 
 const hint = (text) => (text ? `<small>${text}</small>` : "");
-const input = (id, label) => `<input id="${id}" inputmode="decimal" autocomplete="off" aria-label="${label}">`;
+const input = (id, label) => `<input id="${id}" inputmode="numeric" autocomplete="off" aria-label="${label}">`;
 
 export function buildForm() {
   setHtml(
@@ -35,8 +35,25 @@ function balanceGroup({ title, rows }) {
   return `<tr class="group"><th colspan="3" scope="colgroup">${title}</th></tr>${body.join("")}`;
 }
 
-/** Reads what someone typed. Commas and spaces are ignored; NaN means it is not a number. */
-const parse = (text) => parseFloat(text.replace(/[,\s_]/g, ""));
+/** Keeps only what a whole number can contain: a leading minus, digits and thousands commas. */
+export const integerText = (text) => (/^\D*[-−]/.test(text) ? "-" : "") + text.replace(/[^\d,]/g, "");
+
+/** Drops the decimals first, so that 1,234.56 becomes 1,234 and not 123,456. */
+export const wholePart = (text) => integerText(text.replace(/\.\d*/g, ""));
+
+/** Removes anything that is not part of a whole number as it is entered, keeping the cursor in place. */
+export function keepInteger(element, inputType) {
+  // A typed "." is just ignored: cutting there would delete the digits after the cursor.
+  const clean = ["insertFromPaste", "insertFromDrop"].includes(inputType) ? wholePart : integerText;
+  const text = element.value;
+  if (clean(text) === text) return;
+  const cursor = clean(text.slice(0, element.selectionStart)).length;
+  element.value = clean(text);
+  element.setSelectionRange(cursor, cursor);
+}
+
+/** Reads a whole number. Commas are ignored; NaN means there are no digits. */
+const parse = (text) => parseInt(text.replaceAll(",", ""), 10);
 
 function readNumber(id) {
   const value = parse(byId(id).value);
@@ -63,7 +80,7 @@ export function readPlan() {
   };
 }
 
-/** Adds thousands separators, and flags anything that cannot be read as a number. */
+/** Adds thousands separators, and flags a lone minus or comma. */
 export function tidyAmount(element) {
   const text = element.value.trim();
   const value = parse(text);
@@ -71,7 +88,7 @@ export function tidyAmount(element) {
   element.setAttribute("aria-invalid", text !== "" && !readable);
   if (readable) {
     const { locale } = CURRENCIES[byId("cur").value] ?? CURRENCIES[DEFAULT_CURRENCY];
-    element.value = value.toLocaleString(locale, { maximumFractionDigits: 6 });
+    element.value = value.toLocaleString(locale);
   }
 }
 
@@ -87,6 +104,7 @@ export function writeControls(state) {
   for (const el of controls()) {
     if (!(el.id in state)) continue;
     if (el.type === "checkbox") el.checked = Boolean(state[el.id]);
+    else if (NUMBER_IDS.includes(el.id)) el.value = wholePart(String(state[el.id]));
     else el.value = state[el.id];
   }
   tidyAllAmounts();

@@ -47,3 +47,6 @@ export const FIELD_IDS = [
 ];
 
 export const PLANNER_IDS = ["w_dso", "w_dio", "w_dpo", "w_price", "w_opex", "w_grow"];
+
+/** Every box that takes a number. They all accept whole numbers only. */
+export const NUMBER_IDS = [...FIELD_IDS, ...PLANNER_IDS];

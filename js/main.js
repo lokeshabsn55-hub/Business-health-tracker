@@ -1,7 +1,7 @@
 // Starts the app and connects user actions to it. The flow is always:
 // inputs -> assess() -> render the sections.
 import { EXAMPLES } from "./data/examples.js";
-import { FIELD_IDS, PLANNER_IDS } from "./data/fields.js";
+import { FIELD_IDS, NUMBER_IDS, PLANNER_IDS } from "./data/fields.js";
 import { assess } from "./core/assessment.js";
 import { byId, setText } from "./ui/dom.js";
 import * as form from "./ui/form.js";
@@ -54,7 +54,7 @@ function update() {
 }
 
 function loadPreset(key) {
-  const cleared = Object.fromEntries([...FIELD_IDS, ...PLANNER_IDS].map((id) => [id, ""]));
+  const cleared = Object.fromEntries(NUMBER_IDS.map((id) => [id, ""]));
   const preset = EXAMPLES[key];
   restore({
     ...cleared,
@@ -98,7 +98,8 @@ function connectEvents() {
     update();
   });
 
-  document.addEventListener("input", ({ target }) => {
+  document.addEventListener("input", ({ target, inputType }) => {
+    if (NUMBER_IDS.includes(target.id)) form.keepInteger(target, inputType);
     if (FIELD_IDS.includes(target.id)) example = "";
     update();
   });

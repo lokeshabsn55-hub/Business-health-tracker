@@ -4,6 +4,7 @@ import { assess } from "../js/core/assessment.js";
 import { planScenario } from "../js/core/planner.js";
 import { EXAMPLES } from "../js/data/examples.js";
 import { FIELD_IDS } from "../js/data/fields.js";
+import { integerText, wholePart } from "../js/ui/form.js";
 
 const assessExample = (key, changes = {}) =>
   assess({ values: EXAMPLES[key].values, industry: EXAMPLES[key].industry, currency: "USD", compare: true, ...changes });
@@ -50,4 +51,12 @@ test("an unchanged plan changes nothing", () => {
   assert.equal(plan.netProfit, results.netProfit);
   assert.equal(plan.cashCycle, results.cashCycle);
   assert.ok(Math.abs(plan.cashFreed) < 1e-6);
+});
+
+test("number boxes keep whole numbers only", () => {
+  const typed = { abc: "", "12a3": "123", "12.": "12", "-5": "-5", "5-": "5", "--5": "-5", "1,234": "1,234", "1e5": "15" };
+  for (const [text, expected] of Object.entries(typed)) assert.equal(integerText(text), expected, text);
+
+  const pasted = { "$1,234.56": "1,234", "-2.5": "-2", "−300": "-300", "10 000": "10000", hello: "", 10950000: "10950000" };
+  for (const [text, expected] of Object.entries(pasted)) assert.equal(wholePart(text), expected, text);
 });
