@@ -1,0 +1,137 @@
+/* Design tokens and bare elements. The palette comes from an accountant's working pad:
+   pale green paper, bottle-green rules, red ink for negatives, and blue for figures the
+   user typed (the financial-modelling convention). */
+:root {
+  color-scheme: light dark;
+  --pad: light-dark(#e3eee6, #14231d);
+  --sheet: light-dark(#fdfefd, #0c1713);
+  --ink: light-dark(#13251e, #e4eee8);
+  --muted: light-dark(#4a6156, #a0b5aa);
+  --rule: light-dark(#b4cdbd, #2f473c);
+  --bottle: light-dark(#006e49, #4fb58c);
+  --on-bottle: light-dark(#ffffff, #08130e);
+  --typed: light-dark(#1b41c4, #9db4ff);
+  --good: var(--bottle);
+  --watch: light-dark(#8f5a00, #e0a23c);
+  --act: light-dark(#b8281f, #ff8172);
+  /* Bar fills: checked for colour-blind separation, so dark mode has its own steps. */
+  --good-bar: light-dark(#006e49, #2f9b72);
+  --act-bar: light-dark(#b8281f, #e8604f);
+
+  --display: Besley, Rockwell, Georgia, serif;
+  --text: "Public Sans", system-ui, sans-serif;
+  --gutter: clamp(16px, 2.6vw, 40px);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-padding-top: 72px;
+}
+body {
+  margin: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  font: 16px/1.5 var(--text);
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 26px;
+}
+h3 {
+  font-size: 18px;
+}
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.lead {
+  margin: 6px 0 18px;
+  max-width: 68ch;
+  color: var(--muted);
+}
+.negative {
+  color: var(--act);
+}
+
+button,
+select,
+input {
+  min-height: 40px;
+  font: inherit;
+  color: inherit;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+button {
+  padding: 0 14px;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover:enabled {
+  border-color: var(--bottle);
+}
+button[aria-pressed="true"] {
+  background: var(--bottle);
+  border-color: var(--bottle);
+  color: var(--on-bottle);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+select {
+  padding: 0 8px;
+}
+input {
+  width: 100%;
+  padding: 0 10px;
+  color: var(--typed);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+input[aria-invalid="true"] {
+  border-color: var(--act);
+  outline: 1px solid var(--act);
+}
+:focus-visible {
+  outline: 3px solid var(--bottle);
+  outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  button,
+  select,
+  input {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

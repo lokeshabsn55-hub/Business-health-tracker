@@ -1,0 +1,87 @@
+/* Read-only tables: the ratios and the two statements. */
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.report-table :is(th, td) {
+  padding: 8px 0 8px 14px;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+.report-table :is(th, td):first-child {
+  padding-left: 0;
+}
+.report-table thead th {
+  border-bottom-color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.report-table .number {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.report-table .status {
+  width: 5em;
+  font-weight: 700;
+}
+.report-table th small {
+  display: block;
+}
+.report-table .group th {
+  padding-top: 20px;
+  font-weight: 700;
+}
+
+.statements {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 32px 44px;
+  align-items: start;
+}
+.statements h3 {
+  margin-bottom: 6px;
+}
+/* Accounting rules: single above a subtotal, double below the final total. */
+.report-table :is(.subtotal, .total) > * {
+  border-top: 1px solid var(--ink);
+  font-weight: 700;
+}
+.report-table .total > * {
+  border-bottom: 3px double var(--ink);
+}
+.report-table .negative td {
+  color: var(--act);
+}
+
+/* On phones each ratio's name sits above its figures. */
+@media (max-width: 600px) {
+  .ratios tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 4em;
+    gap: 4px 10px;
+    padding-block: 9px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .ratios :is(th, td),
+  .ratios .group th {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .ratios tbody th {
+    grid-column: 1 / -1;
+  }
+  .ratios thead th:first-child {
+    display: none;
+  }
+  .ratios .number {
+    text-align: left;
+  }
+  .ratios .group {
+    padding-top: 22px;
+  }
+}

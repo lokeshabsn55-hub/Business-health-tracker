@@ -1,0 +1,122 @@
+/* Page frame: the masthead and inputs form one green pad, with the results sheet beside it. */
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  align-items: end;
+  justify-content: space-between;
+  padding: 22px var(--gutter);
+  background: var(--pad);
+}
+.masthead h1 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+.masthead p {
+  margin: 4px 0 0;
+}
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.settings label {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 540px minmax(0, 1fr);
+}
+.results {
+  width: 100%;
+  max-width: 1060px;
+  padding: 32px var(--gutter) 64px;
+}
+.details > section {
+  margin-top: 52px;
+}
+.is-empty .details {
+  display: none;
+}
+
+.contents {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 4px 20px;
+  align-items: center;
+  margin-top: 28px;
+  padding-block: 8px;
+  overflow-x: auto;
+  white-space: nowrap;
+  background: var(--sheet);
+  border-bottom: 1px solid var(--rule);
+}
+.contents a {
+  flex: none;
+  padding-block: 8px;
+  color: var(--ink);
+  font-size: 15px;
+  text-decoration-color: transparent;
+  text-underline-offset: 5px;
+}
+.contents a:hover {
+  text-decoration-color: var(--bottle);
+}
+.contents button {
+  flex: none;
+}
+#copy-status {
+  margin-left: auto;
+  color: var(--bottle);
+  font-size: 14px;
+}
+
+.fine-print {
+  margin: 52px 0 0;
+  max-width: 80ch;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.view-switch {
+  display: none;
+}
+
+/* Side by side, the inputs scroll on their own so the results stay in view. */
+@media (min-width: 1100px) {
+  .inputs {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 1099px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .view-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 0 var(--gutter) 16px;
+    background: var(--pad);
+  }
+  [data-view="results"] .inputs,
+  [data-view="inputs"] .results {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .settings {
+    width: 100%;
+  }
+  .settings label {
+    flex: 1;
+  }
+}

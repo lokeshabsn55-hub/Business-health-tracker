@@ -1,0 +1,135 @@
+/* The input pad: two statements laid out as ruled ledger tables. */
+.inputs {
+  padding: 8px var(--gutter) 48px;
+  background: var(--pad);
+}
+.inputs h3 {
+  margin-top: 32px;
+}
+.inputs .lead {
+  margin-bottom: 12px;
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.key {
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+.yours {
+  color: var(--typed);
+  font-weight: 600;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 6px;
+  font-size: 15px;
+}
+.check input {
+  flex: none;
+  width: 20px;
+  min-height: 20px;
+  accent-color: var(--bottle);
+}
+
+.ledger {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.ledger th,
+.ledger td {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.ledger th {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+}
+.ledger small {
+  display: block;
+}
+.ledger td {
+  width: 146px;
+  padding-left: 8px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ledger thead :is(th, td) {
+  width: 146px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+}
+.ledger thead td:first-child {
+  width: auto;
+}
+.ledger .group th {
+  padding-top: 16px;
+  font-weight: 700;
+}
+.ledger tfoot :is(th, td) {
+  padding-block: 10px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 3px double var(--ink);
+  font-weight: 700;
+}
+.ledger.one-year .previous {
+  display: none;
+}
+
+.ledger.income td {
+  width: 170px;
+}
+.ledger input {
+  padding-inline: 6px;
+}
+.ledger output {
+  padding-right: 7px;
+}
+
+@media (min-width: 601px) and (pointer: fine) {
+  .ledger input {
+    font-size: 15px;
+  }
+}
+/* On phones each balance sheet label sits above its two amounts. */
+@media (max-width: 600px) {
+  #balance tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    align-items: center;
+    padding-block: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  #balance :is(th, td) {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  #balance :is(tbody, tfoot) th {
+    grid-column: 1 / -1;
+  }
+  #balance thead td {
+    display: none;
+  }
+  #balance .group {
+    padding-top: 18px;
+  }
+  #balance tfoot tr {
+    border-top: 1px solid var(--ink);
+    border-bottom: 3px double var(--ink);
+  }
+  #balance.one-year .previous {
+    display: none;
+  }
+}

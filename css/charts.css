@@ -1,0 +1,75 @@
+/* Horizontal bar charts: the cash cycle and the cash bridge. Every bar carries its
+   value in text, so colour is never the only signal. */
+.bars li {
+  display: grid;
+  grid-template-columns: 13.5em minmax(0, 1fr) 8em;
+  gap: 14px;
+  align-items: center;
+  font-size: 15px;
+}
+.bars b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.lane {
+  position: relative;
+  height: 30px;
+}
+.lane i {
+  position: absolute;
+  inset-block: 6px;
+  min-width: 2px;
+  border-radius: 2px;
+  background: var(--bar);
+}
+
+.cycle .lane {
+  background: linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 25% 100%;
+}
+.cycle li {
+  --bar: light-dark(#8aa898, #587566);
+}
+.cycle .result {
+  --bar: var(--bottle);
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--ink);
+  font-weight: 700;
+}
+
+.bridge .lane::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: var(--zero);
+  border-left: 1px solid var(--muted);
+}
+.bridge .balance {
+  --bar: light-dark(#5d7568, #8ea69a);
+  font-weight: 700;
+}
+.bridge .in {
+  --bar: var(--good-bar);
+}
+.bridge .out {
+  --bar: var(--act-bar);
+}
+.bridge .hint {
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .bars li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 10px;
+    margin-top: 8px;
+  }
+  .bars .lane {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    height: 22px;
+  }
+  .lane i {
+    inset-block: 3px;
+  }
+}

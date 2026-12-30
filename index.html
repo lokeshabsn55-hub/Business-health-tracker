@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Business health check</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Besley:wght@500;700&family=Public+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/inputs.css" />
+    <link rel="stylesheet" href="css/summary.css" />
+    <link rel="stylesheet" href="css/actions.css" />
+    <link rel="stylesheet" href="css/charts.css" />
+    <link rel="stylesheet" href="css/planner.css" />
+    <link rel="stylesheet" href="css/tables.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body data-view="results">
+    <header class="masthead">
+      <div>
+        <h1>Business health check</h1>
+        <p>Enter one year of accounts. See what is healthy, where the cash went and what to do next.</p>
+      </div>
+      <div class="settings">
+        <label>Industry <select id="ind"></select></label>
+        <label>
+          Currency
+          <select id="cur">
+            <option value="USD">$ Dollar</option>
+            <option value="INR">₹ Rupee</option>
+            <option value="EUR">€ Euro</option>
+            <option value="GBP">£ Pound</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <div class="view-switch" role="group" aria-label="Choose what to show">
+      <button type="button" data-show="inputs" aria-pressed="false">Your numbers</button>
+      <button type="button" data-show="results" aria-pressed="true">Results</button>
+    </div>
+
+    <main class="workspace">
+      <section id="inputs" class="inputs" aria-labelledby="inputs-title">
+        <h2 id="inputs-title">Your numbers</h2>
+        <p id="source" class="lead"></p>
+        <div class="presets" role="group" aria-label="Load an example">
+          <button type="button" data-preset="coffee">Coffee roaster</button>
+          <button type="button" data-preset="tobacco">Tobacco company</button>
+          <button type="button" data-preset="shop">Phone shop, year 1</button>
+          <button type="button" data-preset="blank">Start blank</button>
+          <button type="button" id="undo" disabled>Undo</button>
+        </div>
+        <p class="key"><span class="yours">Blue figures</span> are yours to change. The rest are calculated.</p>
+
+        <h3 id="income-title">Income statement, this year</h3>
+        <table class="ledger income" aria-labelledby="income-title">
+          <tbody id="income-rows"></tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Net profit</th>
+              <td><output id="total-profit"></output></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <h3 id="balance-title">Balance sheet, at year end</h3>
+        <label class="check"><input type="checkbox" id="cmp" checked /> Compare with last year, needed for the cash flow</label>
+        <table class="ledger" id="balance" aria-labelledby="balance-title">
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="col">This year</th>
+              <th scope="col" class="previous">Last year</th>
+            </tr>
+          </thead>
+          <tbody id="balance-rows"></tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Equity<small>What you own minus what you owe</small></th>
+              <td><output id="total-equity"></output></td>
+              <td class="previous"><output id="total-equity-previous"></output></td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+
+      <div id="results" class="results">
+        <section class="summary" aria-labelledby="verdict">
+          <div aria-live="polite">
+            <h2 id="verdict"></h2>
+            <p id="verdict-detail"></p>
+          </div>
+          <div id="scale" class="scale"></div>
+          <ul id="categories" class="categories"></ul>
+        </section>
+
+        <div class="details">
+          <dl id="key-figures" class="key-figures"></dl>
+
+          <nav class="contents" aria-label="Results">
+            <a href="#plan">Action plan</a>
+            <a href="#cash-cycle">Cash cycle</a>
+            <a href="#cash-bridge">Cash flow</a>
+            <a href="#what-if">What-if</a>
+            <a href="#all-ratios">Ratios</a>
+            <a href="#statements">Statements</a>
+            <span id="copy-status" role="status"></span>
+            <button type="button" id="copy">Copy full report</button>
+          </nav>
+
+          <section id="plan">
+            <h2>Action plan</h2>
+            <p class="lead">Ranked by urgency, then by how much cash or profit each step is worth.</p>
+            <p id="actions-total" class="actions-total"></p>
+            <ol id="actions" class="actions"></ol>
+          </section>
+
+          <section id="cash-cycle">
+            <h2>Cash conversion cycle</h2>
+            <p class="lead" id="cycle-lead"></p>
+            <ul id="cycle" class="bars cycle"></ul>
+          </section>
+
+          <section id="cash-bridge">
+            <h2>Where the cash went</h2>
+            <p class="lead">From last year’s cash to this year’s. Each bar starts where the one above it ended.</p>
+            <ul id="bridge" class="bars bridge"></ul>
+          </section>
+
+          <section id="what-if">
+            <h2>What-if planner</h2>
+            <p class="lead">Leave a box empty to keep today’s figure. Results update as you type.</p>
+            <div class="planner">
+              <div class="plan-inputs">
+                <label><span>Customers pay in, days <small>DSO</small></span><input id="w_dso" inputmode="decimal" autocomplete="off" /></label>
+                <label>Price change, %<input id="w_price" inputmode="decimal" autocomplete="off" placeholder="0" /></label>
+                <label><span>Stock sells in, days <small>DIO</small></span><input id="w_dio" inputmode="decimal" autocomplete="off" /></label>
+                <label>Operating cost cut, %<input id="w_opex" inputmode="decimal" autocomplete="off" placeholder="0" /></label>
+                <label><span>You pay suppliers in, days <small>DPO</small></span><input id="w_dpo" inputmode="decimal" autocomplete="off" /></label>
+                <label>Sales growth, %<input id="w_grow" inputmode="decimal" autocomplete="off" placeholder="0" /></label>
+              </div>
+              <div>
+                <table class="plan-table">
+                  <thead>
+                    <tr><td></td><th scope="col">Today</th><th scope="col">Planned</th></tr>
+                  </thead>
+                  <tbody id="plan-rows"></tbody>
+                </table>
+                <p id="plan-note" role="status"></p>
+                <button type="button" id="clear-plan">Clear changes</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="all-ratios">
+            <h2>All ratios against targets</h2>
+            <p class="lead">Targets change with the industry you pick.</p>
+            <table id="ratios" class="report-table ratios"></table>
+          </section>
+
+          <section id="statements">
+            <h2>Statements</h2>
+            <p class="lead">Built from your inputs. The cash flow statement is derived from the two balance sheets.</p>
+            <div class="statements">
+              <div>
+                <h3>Income statement</h3>
+                <table id="income-statement" class="report-table"></table>
+              </div>
+              <div>
+                <h3>Cash flow statement</h3>
+                <table id="cash-flow-statement" class="report-table"></table>
+              </div>
+            </div>
+          </section>
+
+          <p class="fine-print">
+            Targets are rough rules of thumb for each industry, not official benchmarks, and good levels vary by
+            country, size and business model. Ratios use year-end balances and a 365-day year. Enter all amounts in
+            the same unit, such as thousands. This is a guide for thinking, not financial advice.
+          </p>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
